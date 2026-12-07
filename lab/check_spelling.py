@@ -84,6 +84,9 @@ for british, american in [
 for american_too in ("programmed", "programming", "analyses"):
     WORDS.pop(american_too, None)
 
+# Names other people chose, spelled their way wherever they appear.
+NAMES = {"monobehaviour", "monobehaviours"}  # Unity's base class
+
 SKIP_MARK = "lab-spelling: ok"
 TOKEN = re.compile(r"[A-Za-z]+")
 # Split CamelCase and camelCase: "ColourMap" -> "Colour", "Map".
@@ -110,6 +113,8 @@ def check_file(path, allow=()):
                 if SKIP_MARK in line:
                     continue
                 for column, candidates in words_in(line):
+                    if candidates[0] in NAMES:
+                        continue
                     # One finding per token: the whole identifier when it
                     # is listed (colourmap), else its first listed part.
                     for word in candidates:

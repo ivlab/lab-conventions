@@ -219,12 +219,14 @@ class SyncTest(unittest.TestCase):
 
     def test_british_spelling_fails(self):
         self.repo.install()
-        self.repo.write("tool.py", GOOD_HEADER + "colour = 1\n")
+        self.repo.write("tool.py", GOOD_HEADER + "colour = 1\n"
+                        "# A MonoBehaviour is Unity's name, not ours.\n")
         self.repo.git("add", "tool.py")
         out = self.repo.lab_check("--staged")
         self.assertEqual(out.returncode, 1)
         self.assertIn("colour", out.stdout)
         self.assertIn("color", out.stdout)
+        self.assertNotIn("monobehaviour", out.stdout.lower())
 
     def test_old_text_is_not_held_to_the_rules(self):
         # A file from before the conventions: no header, a British word.

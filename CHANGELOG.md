@@ -3,6 +3,13 @@
 Each release is tagged by date. Each entry says what changed and what a
 project that has the conventions must do about it.
 
+## 2026.12.4
+
+- The spelling check accepts Unity's `MonoBehaviour` (a `NAMES` list in
+  `check_spelling.py` for names other people chose).
+
+**To do:** `python3 tools/lab/sync.py update`.
+
 ## 2026.12.3
 
 - Fix: in a git worktree the pre-commit hook found no CLAUDE.md or
