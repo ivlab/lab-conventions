@@ -3,7 +3,7 @@
 Each release is tagged by date. Each entry says what changed and what a
 project that has the conventions must do about it.
 
-## 2026.12 (draft, not yet released)
+## 2026.12 (approved 2026-12-07)
 
 The first release.
 
