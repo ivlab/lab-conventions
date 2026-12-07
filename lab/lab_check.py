@@ -35,7 +35,7 @@ import subprocess
 import sys
 import urllib.request
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, HERE)
 
 import check_headers  # noqa: E402
@@ -47,11 +47,9 @@ VERSION_URL = ("https://raw.githubusercontent.com/ivlab/lab-conventions/"
 
 
 def repo_root():
-    out = subprocess.run(["git", "rev-parse", "--show-toplevel"],
-                         capture_output=True, text=True, cwd=HERE)
-    if out.returncode == 0:
-        return out.stdout.strip()
-    # tools/lab/ inside the repository
+    # Installed, this file is <repo>/tools/lab/lab_check.py. Asking git
+    # instead goes wrong in a hook: git sets GIT_DIR, and in a worktree
+    # that makes rev-parse name tools/lab as the top.
     return os.path.dirname(os.path.dirname(HERE))
 
 

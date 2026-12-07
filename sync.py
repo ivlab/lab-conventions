@@ -42,7 +42,7 @@ import subprocess
 import sys
 import tempfile
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.realpath(__file__))
 for _d in (HERE, os.path.join(HERE, "lab")):
     if os.path.exists(os.path.join(_d, "labconf.py")):
         sys.path.insert(0, _d)
@@ -263,10 +263,9 @@ def entry(root):
 
 
 def this_repository():
-    out = subprocess.run(["git", "rev-parse", "--show-toplevel"],
-                         capture_output=True, text=True, cwd=HERE)
-    return out.stdout.strip() if out.returncode == 0 else os.path.dirname(
-        os.path.dirname(HERE))
+    # Installed, this file is <repo>/tools/lab/sync.py (see lab_check.py's
+    # repo_root for why not to ask git).
+    return os.path.dirname(os.path.dirname(HERE))
 
 
 def main(argv):

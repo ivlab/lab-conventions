@@ -200,6 +200,23 @@ class SyncTest(unittest.TestCase):
         self.repo.write("tool.py", GOOD_HEADER + "print('hello')\n")
         self.assertEqual(self.repo.commit_all("Add tool").returncode, 0)
 
+    def test_hook_works_in_a_worktree(self):
+        self.repo.install()
+        self.assertEqual(self.repo.commit_all().returncode, 0)
+        tree = os.path.join(self.tmp, "tree")
+        self.repo.git("worktree", "add", "-q", "-b", "side", tree)
+        with open(os.path.join(tree, "notes.md"), "w") as f:
+            f.write("Notes.\n")
+        run(["git", "add", "notes.md"], tree, check=True)
+        out = run(["git", "commit", "-q", "-m", "Notes"], tree)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        with open(os.path.join(tree, "notes.md"), "a") as f:
+            f.write("The colour.\n")
+        run(["git", "add", "notes.md"], tree, check=True)
+        out = run(["git", "commit", "-q", "-m", "Colour"], tree)
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn("notes.md:2:", out.stdout + out.stderr)
+
     def test_british_spelling_fails(self):
         self.repo.install()
         self.repo.write("tool.py", GOOD_HEADER + "colour = 1\n")

@@ -3,6 +3,14 @@
 Each release is tagged by date. Each entry says what changed and what a
 project that has the conventions must do about it.
 
+## 2026.12.3
+
+- Fix: in a git worktree the pre-commit hook found no CLAUDE.md or
+  AGENTS.md and failed every commit. `lab_check.py` and `sync.py` now find
+  the repository from their own place in it, not from git.
+
+**To do:** `python3 tools/lab/sync.py update`.
+
 ## 2026.12.2
 
 - On a commit (`--staged`) or a branch (`--changed`), the header check
