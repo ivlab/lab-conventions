@@ -152,6 +152,39 @@ def select_files(root, mode, base=None, paths=None):
     return sorted(f for f in files if os.path.isfile(os.path.join(root, f)))
 
 
+def added_lines(root, mode, base=None):
+    """What a change adds, for the checks that hold only new text to the
+    rules: {path: set of added line numbers}, or {path: None} for a file
+    the change creates. mode "staged" or "changed", as in select_files.
+    """
+    if mode == "staged":
+        diff = ["diff", "--cached"]
+    else:
+        diff = ["diff", base]
+    added = {}
+    for path in git(root, *diff, "--name-only",
+                    "--diff-filter=A").splitlines():
+        added[path.strip()] = None
+    if mode == "changed":
+        for path in git(root, "ls-files", "--others",
+                        "--exclude-standard").splitlines():
+            added[path.strip()] = None
+    current = None
+    for line in git(root, *diff, "-U0", "--no-color", "--no-ext-diff",
+                    "--diff-filter=CMR").splitlines():
+        if line.startswith("+++ "):
+            current = line[6:] if line.startswith("+++ b/") else None
+            if current is not None:
+                added.setdefault(current, set())
+        elif line.startswith("@@") and current is not None:
+            # @@ -old[,n] +new[,count] @@
+            new = line.split(" ")[2][1:]
+            start, _, count = new.partition(",")
+            count = int(count) if count else 1
+            added[current].update(range(int(start), int(start) + count))
+    return added
+
+
 def entry_text(root, conf, version, for_claude):
     """The text of CLAUDE.md (for_claude) or AGENTS.md: the same body, and
     for Claude Code an import of CONVENTIONS.md so it is read at start."""

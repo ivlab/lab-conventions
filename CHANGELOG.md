@@ -3,6 +3,14 @@
 Each release is tagged by date. Each entry says what changed and what a
 project that has the conventions must do about it.
 
+## 2026.12.2
+
+- On a commit (`--staged`) or a branch (`--changed`), the header check
+  reads only new files and the spelling check only added lines. Old text
+  is reported by `lab_check.py --all` and fixed when someone chooses to.
+
+**To do:** `python3 tools/lab/sync.py update`.
+
 ## 2026.12.1
 
 - The repository is licensed CC0 1.0 (public domain): a LICENSE file,

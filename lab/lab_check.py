@@ -22,9 +22,11 @@
 #   python3 tools/lab/lab_check.py --all             (audit a repository)
 #   python3 tools/lab/lab_check.py FILE...
 #
-# Headers, spelling and C++ lint read only the selected files, so a
-# repository is held to the rules for what it touches; --all reports
-# everything. Exit status 1 when any check other than drift finds a
+# With --staged or --changed, the rules hold for what the change adds, so
+# a repository can adopt them without first fixing every old file: the
+# header check reads only new files, the spelling check only added lines,
+# and C++ lint the changed files (clang-format and cpplint work on whole
+# files). --all and FILE... report everything. Exit status 1 when any check other than drift finds a
 # problem (with --strict, drift too).
 
 import argparse
@@ -133,6 +135,11 @@ def main(argv):
         selected = labconf.select_files(root, "all")
     else:
         selected = labconf.select_files(root, "staged")
+    if args.all or args.files:
+        added = {f: None for f in selected}
+    else:
+        added = labconf.added_lines(
+            root, "changed" if args.changed else "staged", args.changed)
     managed = set(labconf.managed_files(conf)) | {"CLAUDE.md", "AGENTS.md"}
     selected = [f for f in selected
                 if not labconf.is_excluded(f, conf) and f not in managed]
@@ -147,7 +154,7 @@ def main(argv):
 
     problems = []
     for f in selected:
-        if ext(f) in header_exts:
+        if ext(f) in header_exts and added.get(f, ()) is None:
             for line, msg in check_headers.check_file(os.path.join(root, f)):
                 problems.append("%s:%d: %s" % (f, line, msg))
     failures += report("headers", problems)
@@ -156,8 +163,11 @@ def main(argv):
     allow = project.get("spelling_allow", [])
     for f in selected:
         if ext(f) in header_exts or ext(f) in labconf.TEXT_EXTENSIONS:
+            lines = added.get(f, ())
             for line, col, msg in check_spelling.check_file(
                     os.path.join(root, f), allow):
+                if lines is not None and line not in lines:
+                    continue
                 problems.append("%s:%d:%d: %s" % (f, line, col, msg))
     failures += report("spelling", problems)
 

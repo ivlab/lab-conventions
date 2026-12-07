@@ -447,7 +447,10 @@ use. Last reviewed: 2026-12.*
   `python3 tools/lab/sync.py update` brings it current. The drift check
   warns; it never fails a build.
 - **Checks that come with this file** (installed by `sync.py`, run by the
-  pre-commit hook and the lint CI job):
+  pre-commit hook and the lint CI job). On a commit or a branch they hold
+  what the change adds to the rules (new files' headers, added lines'
+  spelling), so a repository adopts them without first rewriting old
+  files; `lab_check.py --all` reports everything, for a cleanup:
   - the file-header check: every source file has the copyright or
     license header and the attribution block (section 3);
   - the spelling check: British spellings (colour, centre, behaviour) in

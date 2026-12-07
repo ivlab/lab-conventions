@@ -209,6 +209,33 @@ class SyncTest(unittest.TestCase):
         self.assertIn("colour", out.stdout)
         self.assertIn("color", out.stdout)
 
+    def test_old_text_is_not_held_to_the_rules(self):
+        # A file from before the conventions: no header, a British word.
+        self.repo.write("old.py", "colour = 1\nx = 2\n")
+        self.repo.commit_all("Old")
+        self.repo.install()
+        self.repo.commit_all()
+        self.repo.write("old.py", "colour = 1\nx = 3\n")
+        self.repo.git("add", "old.py")
+        out = self.repo.lab_check("--staged")
+        self.assertEqual(out.returncode, 0, out.stdout)
+        self.repo.write("old.py", "colour = 1\nx = 3\ngrey = 4\n")
+        self.repo.git("add", "old.py")
+        out = self.repo.lab_check("--staged")
+        self.assertEqual(out.returncode, 1, out.stdout)
+        self.assertIn("old.py:3:", out.stdout)
+        self.assertNotIn("old.py:1:", out.stdout)
+        self.repo.commit_all("More")  # refused by the hook
+        self.repo.git("checkout", "-q", "-b", "work")
+        self.repo.write("old.py", "colour = 1\nx = 3\ngray = 4\n")
+        self.repo.git("add", "old.py")
+        self.repo.git("commit", "-q", "-m", "Gray")
+        self.assertEqual(self.repo.lab_check("--changed", "main").returncode,
+                         0)
+        out = self.repo.lab_check("--all")
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("old.py:1:", out.stdout)
+
     def test_local_edit_is_drift_warning(self):
         self.repo.install()
         self.repo.write("CONVENTIONS.md",
