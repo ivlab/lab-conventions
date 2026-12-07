@@ -3,6 +3,13 @@
 Each release is tagged by date. Each entry says what changed and what a
 project that has the conventions must do about it.
 
+## 2026.12.1
+
+- The repository is licensed CC0 1.0 (public domain): a LICENSE file,
+  and CC0 headers on the tools.
+
+**To do:** `python3 tools/lab/sync.py update`. Nothing else changes.
+
 ## 2026.12 (approved 2026-12-07)
 
 The first release.

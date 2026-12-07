@@ -65,3 +65,9 @@ project must do about it. Run the tests first:
 ```bash
 python3 -m unittest discover -s tests
 ```
+
+## License
+
+[CC0 1.0](LICENSE): the conventions and the tools are dedicated to the
+public domain, to copy and adapt freely. `kits/cpp/cpplint.py` is
+Google's, under its own BSD license (in its header).

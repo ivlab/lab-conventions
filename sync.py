@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-# Copyright 2026 Interactive Visualization Lab at the University of
-# Minnesota. All rights reserved.
+# SPDX-License-Identifier: CC0-1.0
+# Written in 2026 by the Interactive Visualization Lab at the University of
+# Minnesota. To the extent possible under law, the authors have waived all
+# copyright and related rights to this file (CC0 1.0; see LICENSE).
 #
 # Original Author(s) of this File:
 #    Dan Keefe, 2026, University of Minnesota

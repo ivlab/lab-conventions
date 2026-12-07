@@ -436,6 +436,9 @@ use. Last reviewed: 2026-12.*
 - **Source:** `ivlab/lab-conventions`. Each repository has a verbatim
   copy, written by `sync.py`, with the version on its first line. Edit
   the source, not a copy.
+- **License:** this file and the tools that come with it are released
+  under CC0 1.0 (public domain): any group may copy and adapt them. A
+  project's own license (section 3) is unaffected.
 - **Changes:** a pull request, approved by Dan Keefe. Each release is
   tagged by date (`2026.12`) and listed in that repository's
   CHANGELOG with what a project must do about it.
