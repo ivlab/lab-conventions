@@ -3,6 +3,17 @@
 Each release is tagged by date. Each entry says what changed and what a
 project that has the conventions must do about it.
 
+## 2026.12.6
+
+- Section 4, rule 7 (new): an application built on a lab dataset has a
+  render test on its real data, pinned to the data's version, labeled
+  `data`, skipped without the data, and run on lab machines and desks
+  rather than GitHub's runners. Rules 6 and 9 say so; old rules 7-9 are
+  now 8-10.
+
+**To do:** `python3 tools/lab/sync.py update`. An application on lab
+data adds its data test (OpenUp's library is unaffected).
+
 ## 2026.12.5
 
 - Section 3: a file with fewer than 15 lines of code (blank lines and

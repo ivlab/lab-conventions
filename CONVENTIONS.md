@@ -152,20 +152,40 @@ Keefe approves them. See Part C.
 6. **Must**, in a repository that draws: reference-image (render)
    tests, compared with a tolerance (per-pixel delta plus whole-image
    RMS), never exactly. Reference images are made on the CI runner's
-   software renderer, with a sidecar file describing the renderer, and a
-   person looks at each one before it is committed.
-7. **Should:** every check a person is told to run is also run by a
+   software renderer (except data tests, rule 7), with a sidecar file
+   describing the renderer, and a person looks at each one before it is
+   committed.
+7. **Must**, in an application built on a lab dataset: a render test on
+   its real data. The library's tests use synthetic or shipped data; an
+   application's own test is worth having because it draws the real
+   thing.
+   - **Pinned.** The test records the version of the data its reference
+     image was made from (the dataset's `.dvc` hash in
+     `ivlab/vis-data`). When the data in the machine's data root is a
+     different version, the test fails and says so; it never silently
+     compares against other data.
+   - **Skipped, not passed, without the data.** The test is labeled
+     `data` (`ctest -L data`). When its data is not in the data root it
+     reports *skipped* (CTest's `SKIP_RETURN_CODE`) and names the
+     `./sdata pull` that fetches it.
+   - **Run where the data is:** a lab machine or a developer's desk, as
+     part of the before-commit tier when a change touches what the
+     application draws. It does not run on GitHub's runners; their
+     nightly runs everything else. Its reference image is made on the
+     machine it runs on, and the sidecar names that machine's renderer.
+8. **Should:** every check a person is told to run is also run by a
    tool (a hook, CI, or the project's check script), so nothing depends
    on remembering.
-8. **Must:** CI on GitHub-hosted runners is kept cheap: Linux only, one
+9. **Must:** CI on GitHub-hosted runners is kept cheap: Linux only, one
    nightly build-and-test that runs only when something changed that
    day, plus checks that build nothing (lint, formatting) on every push.
-   Other platforms are verified on lab machines and the report says so.
+   Other platforms, and data tests (rule 7), are verified on lab
+   machines, and the report says so.
    *(Planned: lab machines as CI runners for macOS, Windows and GPU
    tests; not set up yet.)*
-9. **Should:** C++ tests use Catch2 v3, a widely used, header-style test
-   framework; one framework across lab repositories means one set of
-   habits.
+10. **Should:** C++ tests use Catch2 v3, a widely used, header-style
+    test framework; one framework across lab repositories means one set
+    of habits.
 
 ## 5. Versions and releases
 
