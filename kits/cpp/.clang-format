@@ -1,0 +1,16 @@
+# Google C++ Style, with the indentation the IV/LAB codebases actually use.
+# The lab's C++ style: CONVENTIONS.md, section 7. clang-format 18.1.8.
+---
+Language:        Cpp
+BasedOnStyle:    Google
+IndentWidth:     4
+# Google style puts "public:"/"private:" at a one-space indent.
+AccessModifierOffset: -3
+ColumnLimit:     80
+DerivePointerAlignment: false
+PointerAlignment: Right
+IncludeBlocks:   Preserve
+SortIncludes:    true
+# Doc comments hold tables and code examples wider than 80 columns, which
+# reflowing mangles; their line breaks are the author's.
+ReflowComments: false

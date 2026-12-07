@@ -1,0 +1,196 @@
+# Copyright 2026 Interactive Visualization Lab at the University of
+# Minnesota. All rights reserved.
+#
+# Original Author(s) of this File:
+#    Dan Keefe, 2026, University of Minnesota
+#
+# labconf.py -- what the lab's tools share: a repository's
+# .lab-conventions.json, which files a check looks at, and the agent entry
+# files (CLAUDE.md, AGENTS.md) that sync.py writes and lab_check.py
+# verifies.
+#
+# .lab-conventions.json has two parts. "conventions" is written by sync.py
+# and never edited by hand: the version installed, its source, the kits
+# (such as "cpp") and a sha256 for every file sync.py manages. "project"
+# is the repository's own and sync.py only fills in what is missing:
+#
+#   name                the project's name, for the entry files
+#   exclude             globs (relative to the repository root) no check
+#                       reads, on top of the lab defaults below
+#   header_extensions   source files the header check reads
+#   spelling_allow      words the spelling check accepts here
+#   context_files       extra files the entry files point agents at:
+#                       [{"path": ..., "what": ...}]
+#   cpp                 {"root": include root for header guards,
+#                        "dirs": directories C++ lint covers,
+#                        "extra_filters": cpplint filters beyond the lab's}
+
+import fnmatch
+import hashlib
+import json
+import os
+import subprocess
+
+CONFIG_NAME = ".lab-conventions.json"
+SOURCE_URL = "https://github.com/ivlab/lab-conventions"
+
+# Never read by any check: other people's code, build output, editor and
+# engine folders.
+DEFAULT_EXCLUDE = [
+    ".git/**", "third_party/**", "**/third_party/**", "build/**",
+    "build-*/**", "**/_deps/**", "node_modules/**", "**/node_modules/**",
+    "Library/**", "Temp/**", "Logs/**", "obj/**", ".venv/**", "**/.venv/**",
+    "**/*.min.js", "tools/lab/cpp/cpplint.py",
+]
+
+DEFAULT_HEADER_EXTENSIONS = [".h", ".hpp", ".c", ".cc", ".cpp", ".cs", ".py",
+                             ".sh", ".ts"]
+TEXT_EXTENSIONS = [".md", ".txt", ".cmake", ".json", ".yml", ".yaml"]
+CPP_EXTENSIONS = [".h", ".hpp", ".cc", ".cpp"]
+
+# The files the entry files point at, in reading order, when they exist.
+CONTEXT_FILES = [
+    ("CONVENTIONS.md", "the lab's rules, for every IV/LAB repository. "
+     "Copied from ivlab/lab-conventions; never edit it here."),
+    ("CONTRIBUTING.md", "how to build, test and submit changes in this "
+     "repository."),
+    ("doc/conventions.md", "rules only this project has."),
+    ("AI-CONTEXT.md", "this project's decisions, their reasons, its "
+     "history and open questions. Long: read the sections your task "
+     "touches."),
+]
+
+
+def load_config(root):
+    path = os.path.join(root, CONFIG_NAME)
+    if not os.path.exists(path):
+        return {"conventions": {}, "project": {}}
+    with open(path, encoding="utf-8") as f:
+        conf = json.load(f)
+    conf.setdefault("conventions", {})
+    conf.setdefault("project", {})
+    return conf
+
+
+def save_config(root, conf):
+    with open(os.path.join(root, CONFIG_NAME), "w", encoding="utf-8") as f:
+        json.dump(conf, f, indent=2, sort_keys=True)
+        f.write("\n")
+
+
+def project_defaults(root):
+    """The "project" part sync.py starts a repository with."""
+    cpp_dirs = [d for d in ("src", "include", "tests", "examples", "apps")
+                if os.path.isdir(os.path.join(root, d))]
+    return {
+        "name": os.path.basename(os.path.abspath(root)),
+        "exclude": [],
+        "header_extensions": list(DEFAULT_HEADER_EXTENSIONS),
+        "spelling_allow": [],
+        "context_files": [],
+        "cpp": {"root": "src" if os.path.isdir(os.path.join(root, "src"))
+                else ".",
+                "dirs": cpp_dirs or ["."],
+                "extra_filters": []},
+    }
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 16), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def managed_files(conf):
+    return sorted(conf.get("conventions", {}).get("files", {}))
+
+
+def is_excluded(rel, conf):
+    rel = rel.replace(os.sep, "/")
+    patterns = DEFAULT_EXCLUDE + conf.get("project", {}).get("exclude", [])
+    for pattern in patterns:
+        if fnmatch.fnmatch(rel, pattern):
+            return True
+        # "dir/**" also matches the directory's own files at any depth.
+        if pattern.endswith("/**") and rel.startswith(pattern[:-3] + "/"):
+            return True
+    return False
+
+
+def git(root, *args):
+    result = subprocess.run(["git", "-C", root] + list(args),
+                            capture_output=True, text=True)
+    if result.returncode != 0:
+        raise RuntimeError("git %s failed: %s" % (" ".join(args),
+                                                 result.stderr.strip()))
+    return result.stdout
+
+
+def select_files(root, mode, base=None, paths=None):
+    """Repository-relative paths to check, before exclusion.
+
+    mode "staged": what the next commit adds or changes; "changed": what
+    differs from `base` (a commit, branch or tag), committed or not, plus
+    untracked files; "all": every file git tracks; "paths": `paths`.
+    """
+    if mode == "paths":
+        return sorted(os.path.relpath(os.path.abspath(p), root)
+                      for p in paths)
+    if mode == "staged":
+        out = git(root, "diff", "--cached", "--name-only",
+                  "--diff-filter=ACMR")
+    elif mode == "changed":
+        out = git(root, "diff", "--name-only", "--diff-filter=ACMR", base)
+        out += git(root, "ls-files", "--others", "--exclude-standard")
+    else:
+        out = git(root, "ls-files")
+    files = {line.strip() for line in out.splitlines() if line.strip()}
+    return sorted(f for f in files if os.path.isfile(os.path.join(root, f)))
+
+
+def entry_text(root, conf, version, for_claude):
+    """The text of CLAUDE.md (for_claude) or AGENTS.md: the same body, and
+    for Claude Code an import of CONVENTIONS.md so it is read at start."""
+    name = conf.get("project", {}).get("name") or os.path.basename(
+        os.path.abspath(root))
+    # CONVENTIONS.md is listed even before sync.py has written it.
+    files = [(path, what) for path, what in CONTEXT_FILES
+             if path == "CONVENTIONS.md"
+             or os.path.exists(os.path.join(root, path))]
+    for extra in conf.get("project", {}).get("context_files", []):
+        files.append((extra["path"], extra["what"]))
+    lines = [
+        "<!-- Generated by tools/lab/sync.py from ivlab/lab-conventions "
+        "%s. Do not edit:" % version,
+        "     CLAUDE.md and AGENTS.md are kept identical so Claude Code and "
+        "Codex start",
+        "     from the same instructions (CONVENTIONS.md, section 10). Put "
+        "project rules",
+        "     in CONTRIBUTING.md or doc/conventions.md, then run: "
+        "python3 tools/lab/sync.py entry -->",
+        "",
+        "# %s: agent entry point" % name,
+        "",
+        "This file is the same for Claude Code (CLAUDE.md) and Codex "
+        "(AGENTS.md).",
+        "Read these before working here:",
+        "",
+    ]
+    for i, (path, what) in enumerate(files, 1):
+        lines.append("%d. [%s](%s): %s" % (i, path, path, what))
+    lines += [
+        "",
+        "People, Claude Code and Codex all work in this repository. Write "
+        "what you",
+        "learn (a decision, a lesson, a rule) into these files, in the same "
+        "change",
+        "that acts on it, never only into one tool's private memory "
+        "(CONVENTIONS.md,",
+        "section 10). Run `python3 tools/lab/lab_check.py --staged` before "
+        "a commit.",
+    ]
+    if for_claude:
+        lines += ["", "@CONVENTIONS.md"]
+    return "\n".join(lines) + "\n"

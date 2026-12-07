@@ -1,0 +1,20 @@
+#!/bin/sh
+# Copyright 2026 Interactive Visualization Lab at the University of
+# Minnesota. All rights reserved.
+#
+# Original Author(s) of this File:
+#    Dan Keefe, 2026, University of Minnesota
+#
+# The lab's pre-commit hook: runs tools/lab/lab_check.py on what is being
+# committed (CONVENTIONS.md, Part C). sync.py points core.hooksPath here
+# when a repository has no hooks of its own; a repository with its own
+# hook calls `python3 tools/lab/lab_check.py --staged` from it instead.
+# Don't commit with --no-verify (CONVENTIONS.md, section 2).
+root="$(git rev-parse --show-toplevel)" || exit 1
+for py in python3 python; do
+    if command -v "$py" >/dev/null 2>&1; then
+        exec "$py" "$root/tools/lab/lab_check.py" --staged
+    fi
+done
+echo "pre-commit: the lab checks need Python 3" >&2
+exit 1
