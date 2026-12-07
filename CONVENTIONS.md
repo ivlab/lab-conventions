@@ -277,6 +277,38 @@ data format.
     project moves on, migrate the examples even if their feel changes.
 13. **Must:** documentation examples (in doc comments and guides) are
     compiled or run as part of the build, so they cannot rot.
+14. **Must:** every public class, component or module has a doc comment
+    that says what it is for, then shows how to use it: a short example
+    in a fenced block that someone could paste, not a description of
+    one. MinGfx's `Vector3` is the model: subtracting two points makes a
+    vector, a `Matrix4` transforms it, dot and cross products work, each
+    shown as a line or two of code with a one-line comment. The examples
+    are compiled (rule 13).
+15. **Must:** names do most of the documenting. A variable, function or
+    type is named for what it holds or does, with its space and units in
+    the name where they apply (`hand_pos_room_space`, `kFitMeters`; rule
+    1). A well-named thing usually needs no comment.
+16. **Must:** a comment says what the code cannot: the intent, why this
+    way and not the obvious one, a consequence that is not visible,
+    units or a valid range the name doesn't carry, an operation that is
+    deliberately missing ("no point + point: that's undefined"). A
+    comment never restates the code or the name: `/// The width.` above
+    `int width_;` is noise; leave the member uncommented. So is a comment
+    that only translates the next line into English.
+17. **Must:** doc comments are written in the form the language's
+    documentation tool reads (`/** */` and `///` for Doxygen in C++,
+    `///` XML comments in C#, docstrings in Python), in plain prose and
+    the tool's lightest markup, so they are cheap to keep true: no
+    `@param` or `@return` line that only repeats the parameter's name
+    (one that adds a unit, a range or who owns what is fine), and no
+    hand-aligned columns, ASCII boxes, banners or aligned trailing
+    comments. When the code changes, keeping its comment correct should
+    mean editing a sentence, not re-spacing a block.
+18. **Should:** when a documentation tool runs (in CI or the
+    before-commit tier), it warns on broken references, malformed
+    comments and undocumented public *classes*. It does not require every
+    member to be documented: that rule is what produces comments that
+    restate names (rule 16).
 
 ## 7. C++
 

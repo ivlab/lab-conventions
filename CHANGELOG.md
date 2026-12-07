@@ -3,6 +3,17 @@
 Each release is tagged by date. Each entry says what changed and what a
 project that has the conventions must do about it.
 
+## 2026.12.7
+
+- Section 6, rules 14-18 (new): comments and documentation. A usage
+  example in every public class's doc comment; self-documenting names;
+  comments that say what the code cannot, never restating it; doc-tool
+  form with the lightest markup and nothing hand-aligned; a doc tool
+  warns on undocumented classes, not every member.
+
+**To do:** `python3 tools/lab/sync.py update`. The rules apply to code
+as it is written or touched; no sweep is required.
+
 ## 2026.12.6
 
 - Section 4, rule 7 (new): an application built on a lab dataset has a
