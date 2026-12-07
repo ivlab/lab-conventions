@@ -3,6 +3,14 @@
 Each release is tagged by date. Each entry says what changed and what a
 project that has the conventions must do about it.
 
+## 2026.12.5
+
+- Section 3: a file with fewer than 15 lines of code (blank lines and
+  comments not counted) may go without the header; the header check
+  counts them.
+
+**To do:** `python3 tools/lab/sync.py update`.
+
 ## 2026.12.4
 
 - The spelling check accepts Unity's `MonoBehaviour` (a `NAMES` list in

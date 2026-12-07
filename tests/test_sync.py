@@ -193,11 +193,12 @@ class SyncTest(unittest.TestCase):
     def test_file_without_header_is_refused_at_commit(self):
         self.repo.install()
         self.repo.commit_all()
-        self.repo.write("tool.py", "print('hello')\n")
+        code = "".join("print(%d)\n" % i for i in range(20))
+        self.repo.write("tool.py", code)
         out = self.repo.commit_all("Add tool")
         self.assertNotEqual(out.returncode, 0)
         self.assertIn("headers", out.stdout + out.stderr)
-        self.repo.write("tool.py", GOOD_HEADER + "print('hello')\n")
+        self.repo.write("tool.py", GOOD_HEADER + code)
         self.assertEqual(self.repo.commit_all("Add tool").returncode, 0)
 
     def test_hook_works_in_a_worktree(self):
@@ -216,6 +217,19 @@ class SyncTest(unittest.TestCase):
         out = run(["git", "commit", "-q", "-m", "Colour"], tree)
         self.assertNotEqual(out.returncode, 0)
         self.assertIn("notes.md:2:", out.stdout + out.stderr)
+
+    def test_small_files_need_no_header(self):
+        self.repo.install()
+        self.repo.commit_all()
+        body = "".join("x%d = %d\n" % (i, i) for i in range(14))
+        self.repo.write("small.py", "# A comment.\n\n" + body)
+        self.repo.git("add", "small.py")
+        self.assertEqual(self.repo.lab_check("--staged").returncode, 0)
+        self.repo.write("small.py", body + "x14 = 14\n")
+        self.repo.git("add", "small.py")
+        out = self.repo.lab_check("--staged")
+        self.assertEqual(out.returncode, 1, out.stdout)
+        self.assertIn("small.py:1: file header lacks", out.stdout)
 
     def test_british_spelling_fails(self):
         self.repo.install()

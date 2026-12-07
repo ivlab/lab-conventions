@@ -102,6 +102,13 @@ Keefe approves them. See Part C.
    it: not whoever is editing it now. Never copy a template's name onto a
    port; that credits the wrong person and erases where the design came
    from.
+
+   A file with fewer than 15 lines of code (blank lines and comments not
+   counted) may go without the header: that little code carries no real
+   claim of authorship (the GNU project's long-standing threshold for a
+   contribution that needs no copyright paperwork). Generated files,
+   configuration and data need none either. Add the header when such a
+   file grows past 15.
 3. **Must:** establish authorship by who created the file and who wrote
    the surviving lines, never by counting commits (a one-line cleanup
    weighs as much as writing the class):
