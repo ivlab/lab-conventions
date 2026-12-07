@@ -298,7 +298,9 @@ data format.
 Lab Unity code follows **Unity's own style where it differs from general
 C# practice**, because the editor depends on it: the Inspector shows a
 field named `m_Speed` as "Speed", and Unity's API names properties in
-lowerCamelCase (`transform.position`). MinVR3 is the model.
+lowerCamelCase (`transform.position`). MinVR3 is the model, except
+where its code breaks these rules: some of it uses PascalCase properties
+(`Instance`), which is a deviation, not a second convention.
 
 1. **Must:** packages are named `edu.umn.cs.ivlab.<name>` in
    `package.json`, with `Runtime/`, `Editor/` (mirroring Runtime's
