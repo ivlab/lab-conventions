@@ -6,6 +6,9 @@ into a repository and check them.
 
 - [CONVENTIONS.md](CONVENTIONS.md): the rules. Part A is required, Part B
   is tips for working with AI agents, Part C says how the file is kept.
+- [WRITING.md](WRITING.md) and [PICTURES.md](PICTURES.md): the guides to
+  writing for the people who use the software and to making pictures
+  people will see, which the rules point to.
 - `sync.py`: copies the conventions and the checks into a repository and
   keeps them current.
 - `lab/`: the checks (file headers, American spelling, the agent
@@ -26,8 +29,9 @@ python3 sync.py install ~/path/to/repo --with cpp
 ```
 
 The dry run lists what would be written. `install` writes
-`CONVENTIONS.md`, generated `CLAUDE.md` and `AGENTS.md`, `tools/lab/`,
-`.lab-conventions.json` and, with `--with cpp`, `.clang-format`. It stops
+`CONVENTIONS.md`, `WRITING.md`, `PICTURES.md`, generated `CLAUDE.md`
+and `AGENTS.md`, `tools/lab/`, `.lab-conventions.json` and, with
+`--with cpp`, `.clang-format`. It stops
 rather than overwrite a file it did not write (an existing `CLAUDE.md`,
 say); move that file's project rules into `CONTRIBUTING.md` or
 `doc/conventions.md`, then rerun, or pass `--overwrite`. It turns on the

@@ -186,6 +186,13 @@ Keefe approves them. See Part C.
 10. **Should:** C++ tests use Catch2 v3, a widely used, header-style
     test framework; one framework across lab repositories means one set
     of habits.
+11. **Must:** a picture the project commits for people to see (a render
+    golden that a page shows, a README or website image, a tutorial's
+    screenshot) passes the check in [PICTURES.md](PICTURES.md) before it
+    is committed, and is looked at at the size it is shown. A showcase
+    image, one made to present the work to the public, is chosen by a
+    person from candidates; an agent's approval of its own picture is not
+    enough.
 
 ## 5. Versions and releases
 
@@ -309,6 +316,11 @@ data format.
     comments and undocumented public *classes*. It does not require every
     member to be documented: that rule is what produces comments that
     restate names (rule 16).
+19. **Should:** pages written for the people who use the software
+    (guides, tutorials, READMEs, example descriptions) follow
+    [WRITING.md](WRITING.md): the reader addressed as "you", full
+    connected sentences, what to expect after each step, and none of the
+    project's history.
 
 ## 7. C++
 
@@ -422,7 +434,8 @@ private memory or in a chat.
    - `README.md`: what it is, how to build and run it.
    - `CONTRIBUTING.md`: how to work here (build, test, lint, submit),
      and where this project's rules are.
-   - `CONVENTIONS.md`: this file, copied verbatim.
+   - `CONVENTIONS.md`: this file, copied verbatim, with its two guides,
+     `WRITING.md` and `PICTURES.md`.
    - `CLAUDE.md` and `AGENTS.md`: short entry files for Claude Code and
      Codex, written by `sync.py` with the same content, pointing at the
      files above and at the project's context document. Never edited by

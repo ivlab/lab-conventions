@@ -118,16 +118,19 @@ class SyncTest(unittest.TestCase):
 
     def test_install_writes_the_lab_files(self):
         self.repo.install()
-        for rel in ("CONVENTIONS.md", "CLAUDE.md", "AGENTS.md",
+        for rel in ("CONVENTIONS.md", "WRITING.md", "PICTURES.md",
+                    "CLAUDE.md", "AGENTS.md",
                     ".lab-conventions.json", "tools/lab/sync.py",
                     "tools/lab/lab_check.py",
                     "tools/lab/hooks/pre-commit"):
             self.assertTrue(self.repo.exists(rel), rel)
         self.assertFalse(self.repo.exists(".clang-format"))
-        self.assertTrue(self.repo.read("CONVENTIONS.md").startswith(
-            "<!-- ivlab/lab-conventions "))
         conf = json.loads(self.repo.read(".lab-conventions.json"))
-        self.assertIn("CONVENTIONS.md", conf["conventions"]["files"])
+        for rel in ("CONVENTIONS.md", "WRITING.md", "PICTURES.md"):
+            self.assertTrue(self.repo.read(rel).startswith(
+                "<!-- ivlab/lab-conventions "), rel)
+            self.assertNotIn("DRAFT (not yet tagged)", self.repo.read(rel))
+            self.assertIn(rel, conf["conventions"]["files"])
         self.assertEqual(conf["project"]["name"], "demo")
         hooks = self.repo.git("config", "core.hooksPath").stdout.strip()
         self.assertEqual(hooks, "tools/lab/hooks")
@@ -138,6 +141,8 @@ class SyncTest(unittest.TestCase):
         agents = self.repo.read("AGENTS.md")
         self.assertEqual(claude, agents + "\n@CONVENTIONS.md\n")
         self.assertIn("1. [CONVENTIONS.md](CONVENTIONS.md)", agents)
+        self.assertIn("2. [WRITING.md](WRITING.md)", agents)
+        self.assertIn("3. [PICTURES.md](PICTURES.md)", agents)
 
     def test_dry_run_writes_nothing(self):
         out = self.repo.sync("install", self.repo.root, "--dry-run")

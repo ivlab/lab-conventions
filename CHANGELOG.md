@@ -3,6 +3,27 @@
 Each release is tagged by date. Each entry says what changed and what a
 project that has the conventions must do about it.
 
+## 2026.12.8
+
+- Two guides join the conventions and are copied into every repository
+  beside `CONVENTIONS.md`: `WRITING.md`, how to write guides, tutorials
+  and READMEs for the people who use the software, and `PICTURES.md`,
+  how to compose and check a picture people will see (a golden a page
+  shows, a README or website image), drawn from art and design,
+  perception research and visualization's guidance on figures and 3D.
+  Both are drafts for Dan to correct. `CLAUDE.md` and `AGENTS.md` list
+  them.
+- Section 4, rule 11 (new): a picture committed for people to see passes
+  `PICTURES.md`'s check, looked at at the size it is shown; a person
+  chooses each showcase image.
+- Section 6, rule 19 (new): pages for users follow `WRITING.md`.
+
+**To do:** `python3 tools/lab/sync.py update`. A project with its own
+writing guide moves what is general into `WRITING.md` (by a pull request
+here) and keeps only its own rules in `doc/conventions.md`. Pictures
+already committed are brought to `PICTURES.md` as they are next
+touched; no sweep is required.
+
 ## 2026.12.7
 
 - Section 6, rules 14-18 (new): comments and documentation. A usage

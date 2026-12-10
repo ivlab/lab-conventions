@@ -51,9 +51,18 @@ TEXT_EXTENSIONS = [".md", ".txt", ".cmake", ".json", ".yml", ".yaml"]
 CPP_EXTENSIONS = [".h", ".hpp", ".cc", ".cpp"]
 
 # The files the entry files point at, in reading order, when they exist.
+# The lab's documents sync.py copies into every repository, verbatim and
+# stamped with their version.
+LAB_DOCUMENTS = ("CONVENTIONS.md", "WRITING.md", "PICTURES.md")
+
 CONTEXT_FILES = [
     ("CONVENTIONS.md", "the lab's rules, for every IV/LAB repository. "
      "Copied from ivlab/lab-conventions; never edit it here."),
+    ("WRITING.md", "how to write guides, tutorials and READMEs for the "
+     "people who use the software. Copied from ivlab/lab-conventions."),
+    ("PICTURES.md", "how to compose and check a picture people will see: "
+     "a golden on a page, a README or website image. Copied from "
+     "ivlab/lab-conventions."),
     ("CONTRIBUTING.md", "how to build, test and submit changes in this "
      "repository."),
     ("doc/conventions.md", "rules only this project has."),
@@ -190,9 +199,9 @@ def entry_text(root, conf, version, for_claude):
     for Claude Code an import of CONVENTIONS.md so it is read at start."""
     name = conf.get("project", {}).get("name") or os.path.basename(
         os.path.abspath(root))
-    # CONVENTIONS.md is listed even before sync.py has written it.
+    # The lab's documents are listed even before sync.py has written them.
     files = [(path, what) for path, what in CONTEXT_FILES
-             if path == "CONVENTIONS.md"
+             if path in LAB_DOCUMENTS
              or os.path.exists(os.path.join(root, path))]
     for extra in conf.get("project", {}).get("context_files", []):
         files.append((extra["path"], extra["what"]))
