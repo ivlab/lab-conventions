@@ -24,15 +24,17 @@
 #
 # With --staged or --changed, the rules hold for what the change adds, so
 # a repository can adopt them without first fixing every old file: the
-# header check reads only new files, the spelling check only added lines,
-# and C++ lint the changed files (clang-format and cpplint work on whole
-# files). --all and FILE... report everything. Exit status 1 when any check other than drift finds a
-# problem (with --strict, drift too).
+# header check reads only new files, and the spelling check, cpplint and
+# the includes check only added lines (clang-format still reads whole
+# changed files). --all and FILE... report everything. Exit status 1 when
+# any check other than drift finds a problem (with --strict, drift too).
 
 import argparse
 import os
+import json
 import subprocess
 import sys
+import tempfile
 import urllib.request
 
 HERE = os.path.dirname(os.path.realpath(__file__))
@@ -185,7 +187,21 @@ def main(argv):
                "--repo", root, "--include-root", cpp.get("root", ".")]
         for flt in cpp.get("extra_filters", []):
             cmd.append("--filter=" + flt)
-        status = subprocess.run(cmd + files).returncode if files else 0
+        status = 0
+        if files:
+            with tempfile.TemporaryDirectory() as tmp:
+                if not (args.all or args.files):
+                    whole = labconf.removed_includes(
+                        root, "changed" if args.changed else "staged",
+                        args.changed)
+                    path = os.path.join(tmp, "added.json")
+                    with open(path, "w", encoding="utf-8") as out:
+                        json.dump({f: None if f in whole
+                                   or added.get(f, ()) is None
+                                   else sorted(added.get(f, ()))
+                                   for f in files}, out)
+                    cmd.append("--added-lines=" + path)
+                status = subprocess.run(cmd + files).returncode
         print("lab_check: %-8s %s" % ("cpp", "ok" if status == 0 else
                                        "problems above"))
         failures += 1 if status else 0

@@ -3,6 +3,35 @@
 Each release is tagged by date. Each entry says what changed and what a
 project that has the conventions must do about it.
 
+## 2026.12.9
+
+- Section 10, rule 2: a project's documentation tree may be named `doc/`
+  or `docs/`, never both. The entry files pick up
+  `docs/conventions.md` as well as `doc/conventions.md`.
+- Section 1, rule 2: where data lives on a machine. On lab computers the
+  data root is `/vis/data` or `C:\vis\data`. A project may keep its own
+  data repository built like `ivlab/vis-data` (SteerSight's
+  `steersight-data`), cloned inside the data root. Rules 1.3 and 4.7 now
+  say "a data repository" rather than only `ivlab/vis-data`.
+- Section 2, rule 1: an agent may commit and push to its own working
+  branch without asking, when the work passes the checks, and says so;
+  merging, tagging, pull requests, rewriting pushed history and the
+  default or shared branches still wait for the person to ask.
+- Section 7, rule 5: headers are included by path from their include
+  root, and a repository may have one root per library. The C++ kit's
+  cpplint now picks each file's root (the nearest `include/`, else
+  `src/`, else `cpp.root`), so header guards are checked correctly in
+  such repositories.
+- On `--staged` and `--changed`, cpplint and the standard-includes check
+  now report only added lines, as the spelling check does, so editing an
+  old file (a new copyright line) does not bring back its old findings.
+
+**To do:** `python3 tools/lab/sync.py update`. Nothing to rename: a
+project with `docs/` keeps it. A project that added
+`-build/header_guard` to `cpp.extra_filters` because of several include
+roots can remove it. An agent's environment that tells it to commit and
+push to its working branch no longer conflicts with rule 2.1.
+
 ## 2026.12.8
 
 - Two guides join the conventions and are copied into every repository

@@ -23,7 +23,8 @@
 #   spelling_allow      words the spelling check accepts here
 #   context_files       extra files the entry files point agents at:
 #                       [{"path": ..., "what": ...}]
-#   cpp                 {"root": include root for header guards,
+#   cpp                 {"root": include root for header guards in a
+#                        file with no include/ or src/ folder above it,
 #                        "dirs": directories C++ lint covers,
 #                        "extra_filters": cpplint filters beyond the lab's}
 
@@ -66,6 +67,7 @@ CONTEXT_FILES = [
     ("CONTRIBUTING.md", "how to build, test and submit changes in this "
      "repository."),
     ("doc/conventions.md", "rules only this project has."),
+    ("docs/conventions.md", "rules only this project has."),
     ("AI-CONTEXT.md", "this project's decisions, their reasons, its "
      "history and open questions. Long: read the sections your task "
      "touches."),
@@ -194,6 +196,24 @@ def added_lines(root, mode, base=None):
     return added
 
 
+def removed_includes(root, mode, base=None):
+    """The files from which a change removes an #include line, mode as in
+    added_lines. Their include findings may sit on lines the change did
+    not touch, so the C++ checks read them whole."""
+    diff = ["diff", "--cached"] if mode == "staged" else ["diff", base]
+    paths, current = set(), None
+    for line in git(root, *diff, "-U0", "--no-color", "--no-ext-diff",
+                    "--diff-filter=MR").splitlines():
+        if line.startswith("--- "):
+            current = None
+        elif line.startswith("+++ "):
+            current = line[6:] if line.startswith("+++ b/") else None
+        elif (current and line.startswith("-")
+              and line[1:].lstrip().startswith("#include")):
+            paths.add(current)
+    return paths
+
+
 def entry_text(root, conf, version, for_claude):
     """The text of CLAUDE.md (for_claude) or AGENTS.md: the same body, and
     for Claude Code an import of CONVENTIONS.md so it is read at start."""
@@ -212,7 +232,7 @@ def entry_text(root, conf, version, for_claude):
         "Codex start",
         "     from the same instructions (CONVENTIONS.md, section 10). Put "
         "project rules",
-        "     in CONTRIBUTING.md or doc/conventions.md, then run: "
+        "     in CONTRIBUTING.md or doc(s)/conventions.md, then run: "
         "python3 tools/lab/sync.py entry -->",
         "",
         "# %s: agent entry point" % name,
