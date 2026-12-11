@@ -16,7 +16,20 @@
 # .clang-format), cpplint with the lab's filters, and check_std_includes.py.
 #
 #   python3 tools/lab/cpp/lint_cpp.py --repo <root> --include-root <dir>
-#           [--filter -category]... FILE...
+#           [--filter -category]... [--added-lines JSON] FILE...
+#
+# cpplint's --root, which sets the header guard it expects, is chosen per
+# file: the nearest folder above it named `include`, else `src`, else
+# --include-root. So a repository with one include root per library
+# (core/include, libs/foo/include) needs no setting, and one with a single
+# src/ gets src/ as before.
+#
+# --added-lines names a JSON file {path: [line, ...] or null}, as lab_check
+# writes for --staged and --changed: cpplint and the includes check then
+# report only those lines (null: a new file, or one whose change removes
+# an #include, every line), so touching an old file does not bring back
+# its old findings. clang-format still reads
+# whole files, since a formatting fix is mechanical (`clang-format -i`).
 #
 # clang-format is $LAB_CLANG_FORMAT, else clang-format-18 or clang-format on
 # PATH (`pip install clang-format==18.1.8`). Another 18.x is used with a
@@ -25,6 +38,7 @@
 
 import argparse
 import concurrent.futures
+import json
 import os
 import re
 import shutil
@@ -96,7 +110,33 @@ def cpplint_root(repo, include_root):
     return "" if rel == "." else rel
 
 
-def run_cpplint(files, root, filters, jobs):
+def file_root(repo, path, fallback):
+    """The include root for one file: the nearest ancestor folder named
+    `include`, else `src`, else `fallback` (all relative to repo)."""
+    parts = path.replace(os.sep, "/").split("/")[:-1]
+    for name in ("include", "src"):
+        for i in range(len(parts) - 1, -1, -1):
+            if parts[i] == name:
+                return "/".join(parts[:i + 1])
+    return fallback
+
+
+def keep(line, added):
+    """Whether a `path:N: ...` finding falls on a line the change added.
+    Findings for a whole file (line 0) count only for a new file."""
+    if added is None:
+        return True
+    m = re.match(r"(.+?):(\d+):", line)
+    if not m:
+        return True
+    path = m.group(1).replace(os.sep, "/")
+    if path not in added:
+        return False
+    lines = added[path]
+    return lines is None or int(m.group(2)) in lines
+
+
+def run_cpplint(files, root, filters, jobs, added):
     cpplint = os.path.join(HERE, "cpplint.py")
     size = max(1, min(25, len(files) // (4 * jobs) or 1))
     chunks = [files[i:i + size] for i in range(0, len(files), size)]
@@ -116,9 +156,11 @@ def run_cpplint(files, root, filters, jobs):
                         or line.startswith("Total errors found")
                         or not line.strip()):
                     continue
-                print(line)
                 if re.search(r":\d+:\s", line):
+                    if not keep(line, added):
+                        continue
                     errors += 1
+                print(line)
     return errors
 
 
@@ -127,6 +169,7 @@ def main(argv):
     parser.add_argument("--repo", default=".")
     parser.add_argument("--include-root", default="src")
     parser.add_argument("--filter", action="append", default=[])
+    parser.add_argument("--added-lines", metavar="JSON")
     parser.add_argument("--jobs", type=int, default=min(4, os.cpu_count()
                                                            or 4))
     parser.add_argument("files", nargs="*")
@@ -137,6 +180,11 @@ def main(argv):
     files = [os.path.relpath(os.path.abspath(f), repo) for f in args.files]
     os.chdir(repo)
     failed = False
+    added = None
+    if args.added_lines:
+        with open(args.added_lines, encoding="utf-8") as f:
+            added = {path: None if lines is None else set(lines)
+                     for path, lines in json.load(f).items()}
 
     exe, message = find_clang_format()
     if exe is None:
@@ -154,16 +202,26 @@ def main(argv):
                   % (os.path.basename(exe), " ".join(files)))
             failed = True
 
-    root = cpplint_root(repo, os.path.join(repo, args.include_root))
-    if run_cpplint(files, root, LAB_FILTERS + args.filter, args.jobs):
-        failed = True
+    fallback = os.path.relpath(os.path.join(repo, args.include_root), repo)
+    fallback = "" if fallback == "." else fallback.replace(os.sep, "/")
+    groups = {}
+    for f in files:
+        groups.setdefault(file_root(repo, f, fallback), []).append(f)
+    for include_root, group in sorted(groups.items()):
+        root = cpplint_root(repo, os.path.join(repo, include_root))
+        if run_cpplint(group, root, LAB_FILTERS + args.filter, args.jobs,
+                       added):
+            failed = True
 
-    result = subprocess.run([sys.executable,
-                             os.path.join(HERE, "check_std_includes.py")]
-                            + files, capture_output=True, text=True)
-    if result.returncode != 0:
-        print("\n".join(line for line in result.stdout.splitlines()
-                        if not line.startswith("Total errors found")))
+    includes = [sys.executable, os.path.join(HERE, "check_std_includes.py")]
+    if args.added_lines:
+        includes.append("--added-lines=" + os.path.abspath(args.added_lines))
+    result = subprocess.run(includes + files, capture_output=True, text=True)
+    findings = [line for line in result.stdout.splitlines()
+                if not line.startswith("Total errors found")
+                and line.strip()]
+    if findings:
+        print("\n".join(findings))
         failed = True
     return 1 if failed else 0
 

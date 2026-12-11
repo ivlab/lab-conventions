@@ -7,7 +7,8 @@
 How the Interactive Visualization Lab (University of Minnesota) writes
 software, in every repository and every language, by people and by AI
 agents alike. Each lab repository carries a verbatim copy of this file.
-A project's own `CONTRIBUTING.md` and `doc/conventions.md` add the rules
+A project's own `CONTRIBUTING.md` and `doc/conventions.md` (or
+`docs/conventions.md`; section 10) add the rules
 that only make sense there, and may tighten a rule here but never restate
 or loosen it.
 
@@ -29,14 +30,23 @@ Keefe approves them. See Part C.
 2. **Must:** large data lives outside code repositories. The lab's
    place for datasets is `ivlab/vis-data`: a git repository of DVC
    pointer files whose data are in the lab's S3 storage at MSI (Tier 2),
-   downloaded with its `./sdata` helper (never `dvc` directly) into a
-   per-machine data root: `$VIS/data`, else `~/vis/data`
-   (`C:\vis\data` on Windows). Programs find data there and print where
-   they looked. Add a new dataset with `./sdata add`, with a README saying
-   what it is, its license and how to cite it.
+   downloaded with its `./sdata` helper (never `dvc` directly). A
+   project may keep its own data repository built the same way (with
+   `./sdata`), such as SteerSight's `steersight-data`.
+   - **Where it goes.** Each machine has one data root, `$VIS/data`. On
+     lab computers that is `/vis/data` (Linux, macOS) or `C:\vis\data`
+     (Windows), and it is itself a clone of `ivlab/vis-data`. On your own
+     computer, set `VIS`; without it, the root is `~/vis/data`. A
+     project's own data repository is cloned inside the data root
+     (`/vis/data/steersight-data`, `C:\vis\data\steersight-data`), so
+     on a lab computer everything is in one place.
+   - Programs find data there and print where they looked. Add a new
+     dataset with `./sdata add`, with a README saying what it is, its
+     license and how to cite it.
 3. **Must:** a code repository keeps each data file under 2 MB and the
    data it ships under about 60 MB in all, with no git LFS. Anything
-   larger goes in `ivlab/vis-data` and is fetched when needed.
+   larger goes in a data repository (rule 2) and is fetched when
+   needed.
 4. **Must:** a dataset keeps the coordinate frame of its source.
    Orienting it for viewing is the viewer's job, not the data's.
 5. **Must:** every data file a repository ships has a row in that
@@ -53,8 +63,17 @@ Keefe approves them. See Part C.
 
 ## 2. Git and collaboration
 
-1. **Must:** commit and push only when the person you are working for
-   asks. An agent never decides on its own to commit or push.
+1. **Must:** an agent may commit and push, without asking, only to its
+   own working branch (one it made for the task, or the one its
+   environment names), and only work that passes the checks (rules 3
+   and 6); its report names the branch and what it committed. Everything
+   else waits until the person it works for asks: committing to or
+   pushing the default branch or a branch others work on, merging,
+   tagging, rewriting pushed history, opening a pull request, and
+   pushing to another repository. A person may tighten this for their
+   own work ("show me before you push"), and the agent follows that.
+   A working branch is cheap to review and to throw away; work left
+   uncommitted in a cloud session or an unattended run is lost.
 2. **Must:** changes are made on a branch and merged into the default
    branch by the repository's owner; only a small fix goes straight to
    the default branch. A pull request is optional between lab members
@@ -161,7 +180,7 @@ Keefe approves them. See Part C.
    thing.
    - **Pinned.** The test records the version of the data its reference
      image was made from (the dataset's `.dvc` hash in
-     `ivlab/vis-data`). When the data in the machine's data root is a
+     its data repository). When the data in the machine's data root is a
      different version, the test fails and says so; it never silently
      compares against other data.
    - **Skipped, not passed, without the data.** The test is labeled
@@ -336,10 +355,13 @@ data format.
    (`target_compile_features(<t> PUBLIC cxx_std_20)`).
 4. **Must:** warnings `-Wall -Wextra` (`/W4 /permissive-` on MSVC),
    treated as errors in CI, not in local builds. On Windows, MSVC.
-5. **Must:** project headers are included by path from the source root
-   in angle brackets (`<project/module/file.h>`); include blocks are own
-   header, standard library, other projects, sorted within a block;
-   header guards spell the path (`PROJECT_MODULE_FILE_H_`).
+5. **Must:** project headers are included by path from their include
+   root in angle brackets (`<project/module/file.h>`); include blocks
+   are own header, standard library, other projects, sorted within a
+   block; header guards spell that same path (`PROJECT_MODULE_FILE_H_`).
+   A repository may have one include root (`src/`) or one per library
+   (`core/include/`, `libs/foo/include/`); the lab's cpplint takes the
+   nearest `include/` or `src/` folder above a file as its root.
 6. **Must:** an installed (public) header includes only other public
    headers, never a privately used library's.
 7. **Should:** mutable arguments by pointer, read-only ones by const
@@ -443,10 +465,12 @@ private memory or in a chat.
 2. **Should** (the layout when a project needs more):
    - `AI-CONTEXT.md`: the project's context document: design
      decisions and their reasons, history, lessons, open questions.
+   - One documentation tree, named `doc/` or `docs/`: either is fine,
+     but never both. Below, `doc/` stands for whichever the project
+     uses.
    - `doc/conventions.md`: rules only this project has.
    - `doc/plans/YYYY-MM-DD-topic.md` for plans, `doc/handoffs/` for
-     notes from one session or person to the next. One `doc/` tree,
-     never a second `docs/`.
+     notes from one session or person to the next.
 3. **Must:** a decision, a lesson or a project rule learned while
    working (from a correction, a bug, a person's answer) is written into
    the repository: the project's context document or its conventions,
@@ -531,6 +555,8 @@ use. Last reviewed: 2026-12.*
   - the agent-file check: `CLAUDE.md` and `AGENTS.md` are as `sync.py`
     wrote them (section 10);
   - for C++: clang-format 18.1.8, cpplint with the lab's filters and the
-    standard-includes check (section 7).
+    standard-includes check (section 7). On a commit or a branch,
+    cpplint and the includes check report only added lines;
+    clang-format reads each changed file whole.
 - **Review:** once a semester: what agents got wrong, which rules nobody
   followed, what the tools now do.

@@ -330,6 +330,62 @@ inline std::string Name() { return "thing"; }
         out = self.repo.lab_check("--staged")
         self.assertEqual(out.returncode, 1, out.stdout)
 
+    def test_cpp_kit_holds_only_what_a_change_adds(self):
+        tool = clang_format_18()
+        if not tool:
+            self.skipTest("clang-format 18 not found")
+        os.environ["LAB_CLANG_FORMAT"] = tool
+        header = GOOD_HEADER.replace("# ", "// ").replace("#\n", "//\n")
+        # An old file, committed before the conventions came, with an old
+        # finding: std::sqrt without <cmath>. Its include root is
+        # libs/demo/include, so its guard is DEMO_THING_H_.
+        body = """
+#ifndef DEMO_THING_H_
+#define DEMO_THING_H_
+
+#include <string>
+
+namespace demo {
+
+inline double Root(double x) { return std::sqrt(x); }
+inline std::string Name() { return "thing"; }
+
+}  // namespace demo
+
+#endif  // DEMO_THING_H_
+"""
+        self.repo.write("libs/demo/include/demo/thing.h", header + body)
+        self.repo.commit_all("Old file")
+        self.repo.install("--with", "cpp")
+        out = self.repo.lab_check("--all")
+        self.assertEqual(out.returncode, 1, out.stdout)
+        self.assertIn("std::sqrt", out.stdout)
+        self.assertNotIn("header_guard", out.stdout)
+        # Editing its header block does not bring the old finding back.
+        self.repo.write("libs/demo/include/demo/thing.h",
+                        header.replace("Test Person", "Other Person")
+                        + body)
+        self.repo.git("add", "--all")
+        out = self.repo.lab_check("--staged")
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        # A new line with the same mistake is reported.
+        self.repo.write("libs/demo/include/demo/thing.h",
+                        header + body.replace(
+                            "inline std::string", "inline double Sin(double"
+                            " x) { return std::sin(x); }\ninline std::"
+                            "string"))
+        self.repo.git("add", "--all")
+        out = self.repo.lab_check("--staged")
+        self.assertEqual(out.returncode, 1, out.stdout)
+        self.assertIn("thing.h:", out.stdout)
+        # Removing an include another line needs is reported, although
+        # the line that needs it is unchanged.
+        self.repo.write("libs/demo/include/demo/thing.h",
+                        header + body.replace("#include <string>\n", ""))
+        self.repo.git("add", "--all")
+        out = self.repo.lab_check("--staged")
+        self.assertEqual(out.returncode, 1, out.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

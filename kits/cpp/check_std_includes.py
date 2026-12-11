@@ -16,6 +16,7 @@
 #
 #   python3 tools/check_std_includes.py FILE...
 #   python3 tools/check_std_includes.py --file-list LIST
+#   python3 tools/check_std_includes.py --added-lines JSON FILE...
 #   python3 tools/check_std_includes.py --self-test
 #
 # Which standard header brings in which other one differs between
@@ -34,6 +35,7 @@
 # Exits 1 when it finds any. Run by tools/lab/cpp/lint_cpp.py (so by the
 # lab pre-commit hook and lint CI) and by projects' own lint targets.
 import argparse
+import json
 import os
 import re
 import sys
@@ -254,26 +256,28 @@ def own_header(path):
     return header if os.path.exists(header) else None
 
 
-def findings(text, also_included=()):
+def findings(text, also_included=(), lines=None):
     """[(line, function, header)] for each header `text` needs and neither
-    it nor `also_included` includes, at its first use."""
+    it nor `also_included` includes, at its first use; with `lines` (a set
+    of line numbers), at its first use on one of those lines, and not at
+    all when none of them uses it."""
     have = includes(text) | set(also_included)
     code = code_only(text)
     found = {}
     for headers, pattern in RULES:
-        if have.intersection(headers):
+        if have.intersection(headers) or headers[0] in found:
             continue
         for match in pattern.finditer(code):
-            if headers[0] in found:
-                break
             line = code.count("\n", 0, match.start()) + 1
+            if lines is not None and line not in lines:
+                continue
             name = match.group(0).split("(")[0].strip()
             found[headers[0]] = (line, name, headers[0])
             break
     return sorted(found.values())
 
 
-def check_file(path):
+def check_file(path, lines=None):
     with open(path, encoding="utf-8", errors="replace") as f:
         text = f.read()
     also = ()
@@ -284,7 +288,7 @@ def check_file(path):
     return [("%s:%d:  %s is declared in <%s>; include it here rather than "
              "relying on another header to bring it in  [%s] [4]"
              % (path, line, name, wanted, CATEGORY))
-            for line, name, wanted in findings(text, also)]
+            for line, name, wanted in findings(text, also, lines)]
 
 
 def self_test():
@@ -351,6 +355,13 @@ def self_test():
         if got != expected:
             failures += 1
             print("FAIL: %s: expected %s, got %s" % (what, expected, got))
+    text = "x = std::sin(a);\ny = 1;\nz = std::sin(b);\n"
+    for lines, expected in ((None, [1]), ({2}, []), ({2, 3}, [3])):
+        got = [f[0] for f in findings(text, (), lines)]
+        if got != expected:
+            failures += 1
+            print("FAIL: only lines %s: expected %s, got %s"
+                  % (lines, expected, got))
     line = findings("\n\nx = std::floor(y);\n")[0][0]
     if line != 3:
         failures += 1
@@ -367,6 +378,9 @@ def main(argv):
     parser.add_argument("--file-list",
                         help="a file naming the files to check, one a line")
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--added-lines", metavar="JSON",
+                        help="{path: [line, ...] or null}: report a missing "
+                        "header only where one of those lines uses it")
     args = parser.parse_args(argv[1:])
     if args.self_test:
         return self_test()
@@ -374,9 +388,17 @@ def main(argv):
     if args.file_list:
         with open(args.file_list, encoding="utf-8") as f:
             files += [line.strip() for line in f if line.strip()]
+    added = None
+    if args.added_lines:
+        with open(args.added_lines, encoding="utf-8") as f:
+            added = json.load(f)
     errors = 0
     for path in files:
-        for message in check_file(path):
+        lines = None
+        if added is not None:
+            lines = added.get(path.replace(os.sep, "/"), [])
+            lines = None if lines is None else set(lines)
+        for message in check_file(path, lines):
             print(message)
             errors += 1
     print("Total errors found: %d" % errors)

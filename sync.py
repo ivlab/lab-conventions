@@ -168,7 +168,7 @@ def install(source, root, kits, name=None, dry_run=False, overwrite=False,
             if ENTRY_MARK not in have:
                 conflicts.append("%s exists and was not written by sync.py "
                                  "(move its project rules to "
-                                 "CONTRIBUTING.md or doc/conventions.md)"
+                                 "CONTRIBUTING.md or doc(s)/conventions.md)"
                                  % entry)
         entries.append((entry, text))
 

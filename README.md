@@ -34,7 +34,7 @@ and `AGENTS.md`, `tools/lab/`, `.lab-conventions.json` and, with
 `--with cpp`, `.clang-format`. It stops
 rather than overwrite a file it did not write (an existing `CLAUDE.md`,
 say); move that file's project rules into `CONTRIBUTING.md` or
-`doc/conventions.md`, then rerun, or pass `--overwrite`. It turns on the
+`doc/conventions.md` (or `docs/`), then rerun, or pass `--overwrite`. It turns on the
 pre-commit hook unless the repository has hooks of its own, in which
 case it prints the line to add to them.
 
