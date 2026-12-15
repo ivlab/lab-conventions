@@ -16,16 +16,18 @@ project that has the conventions must do about it.
   runs only the checks that read it, and a merge that only settles a
   conflict in such files needs no rebuild.
 - Section 4, rule 12 (new): a cross-platform library (OpenUp,
-  SurgicalTwin, MinVR) is built and fully tested on Linux, Windows and
-  macOS before a change merges into the default branch. Rule 4.5 no
+  SurgicalTwin, MinVR), and the software the lab provides for courses
+  (CSci 5607 and 5609), is built and fully tested on Linux, Windows and
+  macOS before a change merges into the default branch. Web-based
+  platforms (the CSci 4611 TypeScript framework) are exempt. Rule 4.5 no
   longer counts "another platform" as lab hardware that may wait; rule
   6.9 points to 4.12.
 - Section 11, rule 6 (new): a pull request an agent opens or tests lists,
   for each platform, the machine, the commit and the test counts, and
   the platforms still to test. People need only say it was tested.
 
-**To do:** `python3 tools/lab/sync.py update`. In OpenUp, SurgicalTwin
-and MinVR, test on Windows and macOS before merging into the default
+**To do:** `python3 tools/lab/sync.py update`. In OpenUp, SurgicalTwin,
+MinVR and the CSci 5607 and 5609 course software, test on Windows and macOS before merging into the default
 branch, by hand on lab or personal machines until lab CI runners exist.
 An agent's instructions that ask it to wait before opening a pull
 request or merging the default branch into its own branch can be

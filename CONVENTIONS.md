@@ -224,13 +224,17 @@ Keefe approves them. See Part C.
     person from candidates; an agent's approval of its own picture is not
     enough.
 12. **Must**, for a library the lab develops for use on more than one
-    platform (OpenUp, SurgicalTwin, MinVR): a change is built and its
+    platform (OpenUp, SurgicalTwin, MinVR) and for the software the lab
+    provides for courses (the CSci 5607 and 5609 libraries): a change is
+    built and its
     full test suite run on Linux, Windows and macOS before it merges
     into the default branch, and the pull request (or, without one, the
     merge commit) says that it was. A test that cannot run on a platform
     (no data there, no display) counts as skipped, not passed. A change
-    no build reads (section 2, rule 3) is exempt. An agent's report says
-    more (section 11, rule 6).
+    no build reads (section 2, rule 3) is exempt, and so is a web-based
+    platform, which runs wherever a browser does (the TypeScript
+    framework for CSci 4611). An agent's report says more (section 11,
+    rule 6).
 
 ## 5. Versions and releases
 
