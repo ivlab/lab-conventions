@@ -63,26 +63,32 @@ Keefe approves them. See Part C.
 
 ## 2. Git and collaboration
 
-1. **Must:** an agent may commit and push, without asking, only to its
-   own working branch (one it made for the task, or the one its
-   environment names), and only work that passes the checks (rules 3
-   and 6); its report names the branch and what it committed. Everything
-   else waits until the person it works for asks: committing to or
-   pushing the default branch or a branch others work on, merging,
-   tagging, rewriting pushed history, opening a pull request, and
-   pushing to another repository. A person may tighten this for their
-   own work ("show me before you push"), and the agent follows that.
-   A working branch is cheap to review and to throw away; work left
-   uncommitted in a cloud session or an unattended run is lost.
+1. **Must:** an agent may commit, push, merge into its own branch and
+   open a pull request without asking, on a branch it made or the one
+   its environment names, when the work passes the checks that apply to
+   it (rules 3 and 6); its report names the branch and what it
+   committed. These wait until the person it works for asks: committing
+   to or pushing a branch someone else is working on; anything that
+   writes to the default branch (a commit, a push, merging a pull
+   request into it); tagging a version; rewriting history someone else
+   has fetched (a force push, a rebase of a pushed branch); deleting a
+   branch it did not make; and pushing to another repository. A person
+   may tighten this for their own work ("show me before you push"), and
+   the agent follows that. Commits on a branch are easy to undo; work
+   left uncommitted in a cloud session or an unattended run is lost.
 2. **Must:** changes are made on a branch and merged into the default
    branch by the repository's owner; only a small fix goes straight to
    the default branch. A pull request is optional between lab members
    and required for a change from outside the lab. Work done without
    someone watching (an overnight agent, an unattended session) always
    goes on a branch, and its report names the branch.
-3. **Must:** each commit builds and passes the project's tests, and its
-   message says what was verified (which tests, which platforms).
-   Several small commits that each stand on their own beat one large one.
+3. **Must:** each commit builds and passes the tests that what it
+   changes can affect, and its message says what was verified (which
+   tests, which platforms). A change no build reads (prose, a README, a
+   guide, a plan) needs only the checks that read it (spelling, links, a
+   documentation test); a merge that only settles a conflict in such
+   files needs no rebuild. Several small commits that each stand on
+   their own beat one large one.
 4. **Must:** stage files by path (`git add <path>`), never `git add -A`
    or `git add .`; read `git status` first for files you didn't make.
 5. **Must:** in a checkout someone or something else may be using (two
@@ -147,9 +153,12 @@ Keefe approves them. See Part C.
 ## 4. Testing and verification
 
 1. **Must:** test in two tiers. While iterating, build and test only what
-   the change touches, in seconds. Before a commit, build everything,
-   run every test, and run every check, in every build configuration the
-   project keeps (default options hide breakage in optional modules).
+   the change touches, in seconds. Before a commit that changes what is
+   built or tested (code, build files, shaders, test data, reference
+   images), build everything, run every test, and run every check, in
+   every build configuration the project keeps (default options hide
+   breakage in optional modules). A commit that changes only what no
+   build reads runs the checks that read it (section 2, rule 3).
 2. **Must:** every interactive element (button, toggle, menu item, drag
    source, slot, gesture) gets tests of at least one expected use, saying
    exactly what should change, and at least one unexpected use: a double
@@ -164,10 +173,12 @@ Keefe approves them. See Part C.
    simulated device or headless mode), with an automated test of that,
    before it is tried on lab hardware.
 5. **Must:** waiting for lab hardware (a headset, the CAVE, a touch
-   table, another platform) does not block work or a merge. Finish and
-   merge on the evidence available, and record what still needs a
-   hardware test, in the report and in the project's open-items list, so
-   it is tested the next time someone is in the lab.
+   table) does not block work or a merge. Finish and merge on the
+   evidence available, and record what still needs a hardware test, in
+   the report and in the project's open-items list, so it is tested the
+   next time someone is in the lab. Windows and macOS are not special
+   hardware: for a cross-platform library they are required before a
+   merge (rule 12).
 6. **Must**, in a repository that draws: reference-image (render)
    tests, compared with a tolerance (per-pixel delta plus whole-image
    RMS), never exactly. Reference images are made on the CI runner's
@@ -212,6 +223,14 @@ Keefe approves them. See Part C.
     image, one made to present the work to the public, is chosen by a
     person from candidates; an agent's approval of its own picture is not
     enough.
+12. **Must**, for a library the lab develops for use on more than one
+    platform (OpenUp, SurgicalTwin, MinVR): a change is built and its
+    full test suite run on Linux, Windows and macOS before it merges
+    into the default branch, and the pull request (or, without one, the
+    merge commit) says that it was. A test that cannot run on a platform
+    (no data there, no display) counts as skipped, not passed. A change
+    no build reads (section 2, rule 3) is exempt. An agent's report says
+    more (section 11, rule 6).
 
 ## 5. Versions and releases
 
@@ -287,7 +306,9 @@ data format.
 9. **Platforms.**
    - **Must**, for a base library other projects build on (OpenUp,
      MinVR, GopherGfx): Windows, Linux and macOS are all first-class, and
-     a change is not done until it builds on all three.
+     a change is not done until it builds on all three (and, for the
+     libraries section 4 rule 12 names, its tests pass on all three
+     before it merges).
    - **Should**, for an application: support the platforms its goal
      needs, and others when that costs little.
    - **Must**, for everyone: write portable code where it costs nothing
@@ -499,6 +520,13 @@ The rules above bind agents exactly as they bind people. In addition:
 5. **Must:** when several agents share one checkout, every prompt that
    starts one forbids stash, reset, checkout of files and branch
    switches (section 2, rule 5).
+6. **Must:** a pull request an agent opens, or tests on a platform,
+   lists for each platform it was built and tested on: the machine, the
+   commit, and the counts from the test run (passed; skipped, each with
+   why; failed, each by name). It names the platforms still to test.
+   People merging their own work need only say that it was tested
+   (section 4, rule 12); the detail is cheap for an agent and makes its
+   claim checkable.
 
 ---
 
