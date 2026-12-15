@@ -1,0 +1,48 @@
+# Tags each release when a merge into main changes VERSION: the tag is
+# VERSION's date version (2026.12.10), on the merged commit, annotated
+# with that version's CHANGELOG entry. Merging the pull request is the
+# person's act that makes the release (CONVENTIONS.md, section 2, rule 1);
+# this only writes down the tag that merge implies. It does nothing when
+# the tag already exists, and fails, tagging nothing, when VERSION is not
+# a date version or CHANGELOG.md has no entry for it.
+name: tag-release
+
+on:
+  push:
+    branches: [main]
+    paths: [VERSION, .github/workflows/tag-release.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Tag VERSION if it is not tagged yet
+        run: |
+          set -euo pipefail
+          version="$(tr -d '[:space:]' < VERSION)"
+          if ! [[ "$version" =~ ^20[0-9]{2}\.(0[1-9]|1[0-2])(\.[0-9]+)?$ ]]; then
+            echo "VERSION holds '$version', not a date version such as 2026.12.10"
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$version" >/dev/null; then
+            echo "$version is already tagged; nothing to do"
+            exit 0
+          fi
+          notes="$(awk -v v="## $version" '$0 == v {on = 1; next} /^## / && on {exit} on' CHANGELOG.md)"
+          if [ -z "$(printf '%s' "$notes" | tr -d '[:space:]')" ]; then
+            echo "CHANGELOG.md has no entry '## $version'; not tagging"
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          printf '%s\n\n%s\n' "$version" "$notes" > "$RUNNER_TEMP/tag-message"
+          git tag -a "$version" -F "$RUNNER_TEMP/tag-message" "$GITHUB_SHA"
+          git push origin "refs/tags/$version"
+          echo "Tagged $version at $GITHUB_SHA"

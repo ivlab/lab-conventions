@@ -64,7 +64,12 @@ branch; the third installs the latest release.
 
 Open a pull request here; Dan Keefe approves changes. Each release is
 tagged by date and listed in [CHANGELOG.md](CHANGELOG.md) with what a
-project must do about it. Run the tests first:
+project must do about it. A release's pull request sets `VERSION` and
+adds its CHANGELOG entry; when it is merged into `main`, the
+`tag-release` workflow tags that version on the merge, so nobody tags by
+hand. If the workflow fails, its log says why (no CHANGELOG entry, or
+`VERSION` not a date); it can be run again from the Actions page. Run
+the tests first:
 
 ```bash
 python3 -m unittest discover -s tests
