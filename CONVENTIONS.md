@@ -152,13 +152,22 @@ Keefe approves them. See Part C.
 
 ## 4. Testing and verification
 
-1. **Must:** test in two tiers. While iterating, build and test only what
-   the change touches, in seconds. Before a commit that changes what is
-   built or tested (code, build files, shaders, test data, reference
-   images), build everything, run every test, and run every check, in
-   every build configuration the project keeps (default options hide
-   breakage in optional modules). A commit that changes only what no
-   build reads runs the checks that read it (section 2, rule 3).
+1. **Must:** test in three tiers, so that the long tests run when no
+   one is waiting for them.
+   - **While iterating:** build and test only what the change touches,
+     in seconds.
+   - **Before a commit** that changes what is built or tested (code,
+     build files, shaders, test data, reference images): build
+     everything and run every check, in every build configuration the
+     project keeps (default options hide breakage in optional modules),
+     and run every test except those labeled `long`, plus the long tests
+     of what the change touches. A test is long when it takes more than
+     5 seconds; the project labels its tests from measured times, so
+     nobody has to remember which. A commit that changes only what no
+     build reads runs the checks that read it (section 2, rule 3).
+   - **The full suite,** long tests included, runs before a change
+     merges into the default branch, on each platform rule 12 names, and
+     should run unattended each night where a machine can do it.
 2. **Must:** every interactive element (button, toggle, menu item, drag
    source, slot, gesture) gets tests of at least one expected use, saying
    exactly what should change, and at least one unexpected use: a double

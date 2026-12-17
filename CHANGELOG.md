@@ -3,6 +3,22 @@
 Each release is tagged by date. Each entry says what changed and what a
 project that has the conventions must do about it.
 
+## 2026.12.19
+
+- Section 4, rule 1: three tiers instead of two. Before a commit, every
+  test runs except those labeled `long` (over 5 seconds, labeled by the
+  project from measured times), plus the long tests of what the change
+  touches; everything is still built in every configuration. The full
+  suite, long tests included, runs before a merge into the default
+  branch on each platform rule 12 names, and should run each night
+  where a machine can do it.
+
+**To do:** `python3 tools/lab/sync.py update`. A project whose suite has
+tests over 5 seconds labels them `long` (CTest: the `LABELS` property)
+from measured times and has its check tool leave them out of the
+before-commit run, except for what a change touches. A project without
+such tests changes nothing.
+
 ## 2026.12.18
 
 - Section 4, rules 6 and 7: where a data test's reference image is made.
