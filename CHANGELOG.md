@@ -3,6 +3,18 @@
 Each release is tagged by date. Each entry says what changed and what a
 project that has the conventions must do about it.
 
+## 2026.12.18
+
+- Section 4, rules 6 and 7: where a data test's reference image is made.
+  For a public dataset fetched from its own source it is made like any
+  other, on Linux with the software renderer, since any machine can fetch
+  the data. Only for data that some machines have and others cannot is it
+  made on the machine the test runs on. A cloud session that has fetched
+  the data may run these tests.
+
+**To do:** `python3 tools/lab/sync.py update`. If a test on fetched public
+data has a reference image made on a desk machine, make it again on Linux.
+
 ## 2026.12.17
 
 - Section 4, rule 7: a data test may also cover a library's showcase on

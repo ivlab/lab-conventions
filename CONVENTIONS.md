@@ -182,9 +182,9 @@ Keefe approves them. See Part C.
 6. **Must**, in a repository that draws: reference-image (render)
    tests, compared with a tolerance (per-pixel delta plus whole-image
    RMS), never exactly. Reference images are made on the CI runner's
-   software renderer (except data tests, rule 7), with a sidecar file
-   describing the renderer, and a person looks at each one before it is
-   committed.
+   software renderer (except tests on data only some machines have,
+   rule 7), with a sidecar file describing the renderer, and a person
+   looks at each one before it is committed.
 7. **Must**, in an application built on a lab dataset: a render test on
    its real data. The library's tests use synthetic or shipped data; an
    application's own test is worth having because it draws the real
@@ -209,11 +209,16 @@ Keefe approves them. See Part C.
      reports *skipped* (CTest's `SKIP_RETURN_CODE`) and names the
      command that fetches it (`./sdata pull`, or the project's fetch
      tool).
-   - **Run where the data is:** a lab machine or a developer's desk, as
-     part of the before-commit tier when a change touches what the
-     application draws. It does not run on GitHub's runners; their
-     nightly runs everything else. Its reference image is made on the
-     machine it runs on, and the sidecar names that machine's renderer.
+   - **Run where the data is:** a lab machine, a developer's desk or a
+     cloud session that has fetched it, as part of the before-commit
+     tier when a change touches what the application draws. It does not
+     run on GitHub's runners; their nightly runs everything else.
+   - **Its reference image** is made like any other (rule 6), on Linux
+     with the software renderer, when the data is fetched from its
+     public source: any machine can fetch it, so any Linux machine
+     reproduces the image. When only some machines can have the data (a
+     data repository), it is made on the machine the test runs on, and
+     the sidecar names that machine's renderer.
 8. **Should:** every check a person is told to run is also run by a
    tool (a hook, CI, or the project's check script), so nothing depends
    on remembering.
