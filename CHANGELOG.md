@@ -3,6 +3,21 @@
 Each release is tagged by date. Each entry says what changed and what a
 project that has the conventions must do about it.
 
+## 2026.12.17
+
+- Section 4, rule 7: a data test may also cover a library's showcase on
+  a public dataset too large to ship, and such a dataset may be fetched
+  from its own source instead of a data repository. The test is then
+  pinned by the SHA-256 of each file it reads rather than a `.dvc` hash.
+  The source must be public, versioned and need no account; a tool in
+  the repository downloads it, checks it against a recorded checksum and
+  derives the test's files reproducibly. Data the lab made, or whose
+  source may change or disappear, still goes in a data repository. A
+  skipped test names whichever command fetches its data.
+
+**To do:** `python3 tools/lab/sync.py update`. Nothing else: data tests
+pinned to a `.dvc` hash are unchanged.
+
 ## 2026.12.10
 
 - Section 2, rule 1: an agent may now also merge into its own branch

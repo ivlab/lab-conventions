@@ -188,16 +188,27 @@ Keefe approves them. See Part C.
 7. **Must**, in an application built on a lab dataset: a render test on
    its real data. The library's tests use synthetic or shipped data; an
    application's own test is worth having because it draws the real
-   thing.
+   thing. A library's showcase on a public dataset too large to ship may
+   have such a test too, under the same rules.
    - **Pinned.** The test records the version of the data its reference
-     image was made from (the dataset's `.dvc` hash in
-     its data repository). When the data in the machine's data root is a
+     image was made from: the dataset's `.dvc` hash in its data
+     repository, or, for a public dataset fetched from its own source
+     rather than from a data repository, the SHA-256 of each file the
+     test reads. When the data in the machine's data root is a
      different version, the test fails and says so; it never silently
      compares against other data.
+   - **Fetched from its source** only when the source is public,
+     versioned and needs no account (a DOI, a pinned revision), and a
+     tool in the repository downloads it, checks each download against a
+     checksum recorded in the repository, and derives what the test
+     reads from it byte for byte the same on every run. Data the lab
+     made, and data whose source may change or disappear, go in a data
+     repository instead (section 1, rule 2).
    - **Skipped, not passed, without the data.** The test is labeled
      `data` (`ctest -L data`). When its data is not in the data root it
      reports *skipped* (CTest's `SKIP_RETURN_CODE`) and names the
-     `./sdata pull` that fetches it.
+     command that fetches it (`./sdata pull`, or the project's fetch
+     tool).
    - **Run where the data is:** a lab machine or a developer's desk, as
      part of the before-commit tier when a change touches what the
      application draws. It does not run on GitHub's runners; their
