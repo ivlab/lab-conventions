@@ -7,7 +7,8 @@ project that has the conventions must do about it.
 
 - Section 4, rule 1: three tiers instead of two. Before a commit, every
   test runs except those labeled `long` (over 5 seconds, labeled by the
-  project from measured times), plus the long tests of what the change
+  project from measured times, or by hand where it cannot measure),
+  plus the long tests of what the change
   touches; everything is still built in every configuration. The full
   suite, long tests included, runs before a merge into the default
   branch on each platform rule 12 names, and should run each night

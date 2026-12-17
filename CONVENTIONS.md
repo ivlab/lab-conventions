@@ -162,9 +162,12 @@ Keefe approves them. See Part C.
      project keeps (default options hide breakage in optional modules),
      and run every test except those labeled `long`, plus the long tests
      of what the change touches. A test is long when it takes more than
-     5 seconds; the project labels its tests from measured times, so
-     nobody has to remember which. A commit that changes only what no
-     build reads runs the checks that read it (section 2, rule 3).
+     5 seconds. The project labels its tests from measured times, so
+     nobody has to remember which, and labels by hand only a test the
+     measuring cannot see (one that is long only in a Debug build, or
+     built only where an optional tool is). A commit that changes only
+     what no build reads runs the checks that read it (section 2,
+     rule 3).
    - **The full suite,** long tests included, runs before a change
      merges into the default branch, on each platform rule 12 names, and
      should run unattended each night where a machine can do it.
