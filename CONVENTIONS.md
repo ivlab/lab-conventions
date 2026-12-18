@@ -152,25 +152,37 @@ Keefe approves them. See Part C.
 
 ## 4. Testing and verification
 
-1. **Must:** test in three tiers, so that the long tests run when no
-   one is waiting for them.
-   - **While iterating:** build and test only what the change touches,
-     in seconds.
-   - **Before a commit** that changes what is built or tested (code,
-     build files, shaders, test data, reference images): build
-     everything and run every check, in every build configuration the
-     project keeps (default options hide breakage in optional modules),
-     and run every test except those labeled `long`, plus the long tests
-     of what the change touches. A test is long when it takes more than
-     5 seconds. The project labels its tests from measured times, so
+1. **Must:** test in three tiers, so that the slow checks run once per
+   handoff, not once per commit, and the long tests run when no one is
+   waiting for them.
+   - **While iterating, and for each commit on your own branch:** build
+     and test what the change touches, in seconds, and lint what it
+     changed. The project's check tool decides what a change touches, so
+     nobody has to; a change to a library's public header adds the tests
+     of what links that library.
+   - **Before a handoff** (opening or updating a pull request, merging
+     into a branch someone else is working on, or passing the work to
+     the next machine for testing): build everything and run every
+     check, in every build configuration the project keeps (default
+     options hide breakage in optional modules), and run every test
+     except those labeled `long`, plus the long tests of what the branch
+     touches. It runs on the branch as it is handed off, not on each
+     commit along the way. A test is long when it takes more than 5
+     seconds. The project labels its tests from measured times, so
      nobody has to remember which, and labels by hand only a test the
      measuring cannot see (one that is long only in a Debug build, or
-     built only where an optional tool is). A commit that changes only
+     built only where an optional tool is). A change that touches only
      what no build reads runs the checks that read it (section 2,
      rule 3).
    - **The full suite,** long tests included, runs before a change
      merges into the default branch, on each platform rule 12 names, and
      should run unattended each night where a machine can do it.
+
+   Run the tier the step calls for, not a higher one. A result stands
+   until the code it covered changes, and rule 12 says when it carries
+   forward to a later commit. Running a higher tier "to be safe" spends
+   the lab's shared compute and the person's time; it is not extra
+   care.
 2. **Must:** every interactive element (button, toggle, menu item, drag
    source, slot, gesture) gets tests of at least one expected use, saying
    exactly what should change, and at least one unexpected use: a double
@@ -263,6 +275,24 @@ Keefe approves them. See Part C.
     framework for CSci 4611). An agent's report says more (section 11,
     rule 6).
 
+    **A result carries forward.** Testing on one platform often turns
+    up a small fix after the others have passed. A platform's full-suite
+    result still stands for the later commit when everything changed
+    since the commit it tested:
+    - touches no build file, dependency pin, shader, reference image or
+      test data;
+    - touches no platform-specific code (a file, or a preprocessor
+      block, for one operating system);
+    - changes no public header;
+    - passes lint, and the quick tier (rule 1) on the platform where the
+      fix was made.
+
+    Otherwise the full suite runs again on each platform the change
+    could affect. The project's check tool decides which, from the files
+    changed, so the question is never left to judgment. The pull request
+    names, for each platform, the commit it tested and the commits
+    carried forward to it.
+
 ## 5. Versions and releases
 
 Applies to anything other programs build on: a library, a package, a
@@ -337,9 +367,10 @@ data format.
 9. **Platforms.**
    - **Must**, for a base library other projects build on (OpenUp,
      MinVR, GopherGfx): Windows, Linux and macOS are all first-class, and
-     a change is not done until it builds on all three (and, for the
-     libraries section 4 rule 12 names, its tests pass on all three
-     before it merges).
+     a change does not merge into the default branch until it builds on
+     all three (and, for the libraries section 4 rule 12 names, its
+     tests pass on all three). While the change is developed, lint and
+     portable code (below) stand in for the other platforms' builds.
    - **Should**, for an application: support the platforms its goal
      needs, and others when that costs little.
    - **Must**, for everyone: write portable code where it costs nothing
@@ -554,7 +585,8 @@ The rules above bind agents exactly as they bind people. In addition:
 6. **Must:** a pull request an agent opens, or tests on a platform,
    lists for each platform it was built and tested on: the machine, the
    commit, and the counts from the test run (passed; skipped, each with
-   why; failed, each by name). It names the platforms still to test.
+   why; failed, each by name), and the commits carried forward to that
+   result (section 4, rule 12). It names the platforms still to test.
    People merging their own work need only say that it was tested
    (section 4, rule 12); the detail is cheap for an agent and makes its
    claim checkable.
