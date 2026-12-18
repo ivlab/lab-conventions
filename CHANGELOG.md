@@ -3,6 +3,31 @@
 Each release is tagged by date. Each entry says what changed and what a
 project that has the conventions must do about it.
 
+## 2026.12.20
+
+- Section 4, rule 1: the build-everything tier moves from each commit to
+  each handoff (opening or updating a pull request, merging into
+  someone else's branch, passing the work to the next machine). A
+  commit on your own branch needs only the quick tier: what the change
+  touches, built, tested and linted. New paragraph: run the tier the
+  step calls for, not a higher one.
+- Section 4, rule 12: a platform's full-suite result carries forward to
+  a later commit when the change since then touches no build file,
+  dependency pin, shader, reference image, test data, platform-specific
+  code or public header, and passes lint and the quick tier where it
+  was made. The project's check tool decides; the pull request names
+  the commits carried forward.
+- Section 6, rule 9: a base library's change must build on all three
+  platforms before it merges, not at every step of its development.
+- Section 11, rule 6: an agent's report names the commits carried
+  forward to each platform's result.
+
+**To do:** `python3 tools/lab/sync.py update`. Have the project's check
+tool's quick tier serve for commits and name its heavier tier for the
+handoff; for a library section 4 rule 12 names, give the check tool a
+way to say whether a result carries forward from a tested commit
+(OpenUp: `tools/check.py --carried-from <commit>`).
+
 ## 2026.12.19
 
 - Section 4, rule 1: three tiers instead of two. Before a commit, every
